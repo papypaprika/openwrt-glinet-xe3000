@@ -45,7 +45,6 @@ jobs:
             openssh-client
             msmtp
             msmtp-mta
-            mosquitto-client-nossl
           )
           if [[ ! -f .config ]]; then
             echo "ERROR: .config not found after prepare.sh" >&2
