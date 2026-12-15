@@ -75,7 +75,7 @@ jobs:
       - name: Download and verify package sources
         run: make -j$(nproc) download
       - name: Build firmware
-        run: make -j$(nproc) V=s
+        run: make -j$(nproc)
 
       - name: Collect firmware artifacts
         run: |
