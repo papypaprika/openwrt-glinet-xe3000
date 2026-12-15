@@ -1,0 +1,103 @@
+name: Sync Upstream and Apply XE3000 Config
+
+on:
+  push:
+    branches:
+      - main # Triggers automatically when you click "Sync fork" on main
+  workflow_dispatch: # Allows manual triggering from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  patch-xe3000:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+
+      - name: Switch to custom-edits branch based on main
+        run: |
+          git checkout -B custom-edits origin/main
+
+      - name: Modify x3000/config.common
+        run: |
+          CONFIG_FILE="x3000/config.common"
+
+          # 1a) Replace target device x3000 with xe3000
+          sed -i 's/^CONFIG_TARGET_mediatek_filogic_DEVICE_glinet_gl-x3000=y/CONFIG_TARGET_mediatek_filogic_DEVICE_glinet_gl-xe3000=y/' "$CONFIG_FILE"
+
+          # 1b) Change specified packages from =y to =n
+          PACKAGES_TO_DISABLE=(
+            "CONFIG_PACKAGE_adb"
+            "CONFIG_PACKAGE_wifi-dethrash-collector"
+            "CONFIG_PACKAGE_kmod-tun"
+            "CONFIG_PACKAGE_prometheus-node-exporter-lua"
+            "CONFIG_PACKAGE_prometheus-node-exporter-lua-netstat"
+            "CONFIG_PACKAGE_prometheus-node-exporter-lua-openwrt"
+            "CONFIG_PACKAGE_prometheus-node-exporter-lua-wifi"
+            "CONFIG_PACKAGE_prometheus-node-exporter-lua-wifi_stations"
+            "CONFIG_ALL_KMODS"
+          )
+
+          for pkg in "${PACKAGES_TO_DISABLE[@]}"; do
+            sed -i "s/^${pkg}=y/${pkg}=n/" "$CONFIG_FILE"
+          done
+
+          # 1c) Append new packages (ensuring a clean newline first)
+          cat << 'EOF' >> "$CONFIG_FILE"
+
+          CONFIG_PACKAGE_stubby=y
+          CONFIG_PACKAGE_kmod-fs-ntfs3=y
+          CONFIG_PACKAGE_kmod-nls-base=y
+          CONFIG_PACKAGE_kmod-hwmon-core=y
+          CONFIG_PACKAGE_openssh-client=y
+          CONFIG_PACKAGE_msmtp=y
+          CONFIG_PACKAGE_msmtp-mta=y
+          CONFIG_PACKAGE_mosquitto-client-nossl=y
+          EOF
+
+          # Remove leading indentation added by YAML formatting in step 1c
+          sed -i 's/^[[:space:]]*CONFIG_PACKAGE_/CONFIG_PACKAGE_/' "$CONFIG_FILE"
+
+      - name: Add sdcard .keep and fstab files
+        run: |
+          # 2a) Create .keep file
+          mkdir -p x3000/files-common/mnt/sdcard
+          touch x3000/files-common/mnt/sdcard/.keep
+
+          # 2b) Create fstab file with proper tab indentation
+          mkdir -p x3000/files-common/etc/config
+          cat << 'EOF' > x3000/files-common/etc/config/fstab
+          config global
+          	option anon_swap '0'
+          	option anon_mount '0'
+          	option auto_swap '1'
+          	option auto_mount '1'
+          	option delay_root '5'
+          	option check_fs '0'
+
+          config mount 'sdcard'
+          	option enabled '1'
+          	option device '/dev/sda1'
+          	option target '/mnt/sdcard'
+          	option fstype 'ext4'
+          	option options 'rw,relatime'
+          EOF
+
+          # Strip the 10 leading spaces caused by YAML block indentation
+          sed -i 's/^          //' x3000/files-common/etc/config/fstab
+
+      - name: Commit and push to custom-edits
+        run: |
+          git add .
+          git commit -m "Apply custom GL-XE3000 config and fstab"
+          git push --force origin custom-edits
