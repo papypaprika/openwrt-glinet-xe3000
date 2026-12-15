@@ -16,7 +16,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: OpenWRT-25.12
           fetch-depth: 0
 
       - name: Configure Git
@@ -26,7 +26,7 @@ jobs:
 
       - name: Switch to custom-edits branch based on main
         run: |
-          git checkout -B custom-edits origin/main
+          git checkout -B custom-edits origin/OpenWRT-25.12
 
       - name: Modify x3000/config.common
         run: |
