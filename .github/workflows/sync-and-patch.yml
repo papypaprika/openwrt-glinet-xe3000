@@ -3,7 +3,7 @@ name: Sync Upstream and Apply XE3000 Config
 on:
   push:
     branches:
-      - main # Triggers automatically when you click "Sync fork" on main
+      - OpenWRT-25.12 # Triggers automatically when you click "Sync fork" on main
   workflow_dispatch: # Allows manual triggering from the Actions tab
 
 permissions:
