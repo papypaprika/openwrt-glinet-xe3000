@@ -37,3 +37,4 @@ wifi-dethrash-collector https://github.com/vjt/openwrt-dethrash.git             
 # and cell info through ModemManager (#16). vjt fork of
 # rbflurry/luci-app-modemctl; the Makefile sits at the repo root.
 luci-app-modemctl       https://github.com/vjt/luci-app-modemctl.git               main    .
+gl-puli-mcu https://github.com/papypaprika/gl-puli-mcu-xe3000.git 8807c6b6a5502280c3c9df8d54e7acf1f5089f23 gl-puli-mcu
