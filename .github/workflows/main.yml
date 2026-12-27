@@ -46,6 +46,7 @@ jobs:
             msmtp
             msmtp-mta
             mosquitto-client-nossl
+            gl-puli-mcu
 
           )
           if [[ ! -f .config ]]; then
