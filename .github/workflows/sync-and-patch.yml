@@ -63,11 +63,22 @@ jobs:
           CONFIG_PACKAGE_msmtp=y
           CONFIG_PACKAGE_msmtp-mta=y
           CONFIG_PACKAGE_mosquitto-client-nossl=y
+          CONFIG_PACKAGE_gl-puli-mcu=y
+          CONFIG_GL_PULI_MCU_XE3000=y
           EOF
 
           # Remove leading indentation added by YAML formatting in step 1c
           sed -i 's/^[[:space:]]*CONFIG_PACKAGE_/CONFIG_PACKAGE_/' "$CONFIG_FILE"
 
+      - name: Add gl-puli-mcu custom feed
+        run: |
+          FEEDS_FILE="x3000/custom-feeds.txt"
+          FEED_LINE="gl-puli-mcu https://github.com/papypaprika/gl-puli-mcu-xe3000.git 8807c6b6a5502280c3c9df8d54e7acf1f5089f23 gl-puli-mcu"
+
+          if ! grep -Fqx -- "$FEED_LINE" "$FEEDS_FILE"; then
+            printf '%s\n' "$FEED_LINE" >> "$FEEDS_FILE"
+          fi
+          
       - name: Add sdcard .keep and fstab files
         run: |
           # 2a) Create .keep file
